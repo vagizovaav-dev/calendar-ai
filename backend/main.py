@@ -6,6 +6,10 @@ from database import connection, cursor
 
 from fastapi.middleware.cors import CORSMiddleware
 
+
+from ai_assistant import analyze_schedule
+
+
 app = FastAPI()
 
 app.add_middleware(
@@ -202,4 +206,47 @@ def delete_meeting(meeting_id: int):
 
     return {
         "message": "Meeting deleted"
+    }
+
+
+@app.get("/ai-analysis")
+def ai_analysis():
+
+    cursor.execute(
+        """
+        SELECT *
+        FROM meetings
+        """
+    )
+
+    rows = cursor.fetchall()
+
+
+    meetings=[]
+
+
+    for row in rows:
+
+        meetings.append({
+
+            "title":row[1],
+
+            "participants":row[2],
+
+            "date":row[3],
+
+            "start":row[4],
+
+            "end":row[5]
+
+        })
+
+
+    result = analyze_schedule(meetings)
+
+
+    return {
+
+        "analysis":result
+
     }

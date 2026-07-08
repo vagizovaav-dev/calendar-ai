@@ -4,7 +4,26 @@ import { useEffect, useState } from "react";
 function App() {
 
 
+  const API = "http://localhost:8000";
+
+
+  const employees = [
+  "Вероника",
+  "Мария",
+  "Иван",
+  "Катя",
+  "Евгенийй",
+  "Лера",
+  "Даша"
+];
+
   const [meetings, setMeetings] = useState([]);
+
+
+  const [aiAnalysis, setAiAnalysis] = useState("");
+
+  const [loadingAI, setLoadingAI] = useState(false);
+
 
 
   const [form, setForm] = useState({
@@ -18,11 +37,10 @@ function App() {
   });
 
 
-  const API = "http://localhost:8000";
-
 
 
   function loadMeetings() {
+
 
     fetch(`${API}/meetings`)
 
@@ -43,7 +61,10 @@ function App() {
 
       });
 
+
   }
+
+
 
 
 
@@ -54,6 +75,62 @@ function App() {
   }, []);
 
 
+
+
+
+
+  function updateForm(field, value) {
+
+
+    setForm({
+
+      ...form,
+
+      [field]: value
+
+    });
+
+
+  }
+
+
+function toggleEmployee(name){
+
+  if(form.participants.includes(name)){
+
+
+    setForm({
+
+      ...form,
+
+      participants:
+      form.participants.filter(
+        item => item !== name
+      )
+
+    });
+
+
+  }
+
+  else{
+
+
+    setForm({
+
+      ...form,
+
+      participants:[
+        ...form.participants,
+        name
+      ]
+
+    });
+
+
+  }
+
+}
 
 
 
@@ -68,13 +145,27 @@ function App() {
       !form.end
     ) {
 
+
+
       alert(
         "Заполните все поля"
       );
 
+
       return;
 
     }
+    if(form.participants.length === 0){
+
+ alert(
+ "Выберите участников встречи"
+ );
+
+ return;
+
+}
+
+
 
 
 
@@ -99,11 +190,7 @@ function App() {
 
 
           participants:
-          form.participants
-            .split(",")
-            .map(
-              item => item.trim()
-            ),
+          form.participants,
 
 
           date:
@@ -135,13 +222,17 @@ function App() {
 
 
         alert(
+
           `❌ ${data.error}\n\nЗанят: ${
             data.busy_users?.join(", ")
           }`
+
         );
 
 
-      } else {
+      }
+
+      else {
 
 
         alert(
@@ -149,15 +240,21 @@ function App() {
         );
 
 
-        setForm({
 
-          title:"",
-          participants:"",
-          date:"",
-          start:"",
-          end:""
+const [form, setForm] = useState({
 
-        });
+  title: "",
+
+  participants: [],
+
+  date: "",
+
+  start: "",
+
+  end: ""
+
+});
+
 
 
         loadMeetings();
@@ -189,16 +286,21 @@ function App() {
 
 
 
+
+
   function deleteMeeting(id) {
 
 
     fetch(
+
       `${API}/meetings/${id}`,
+
       {
 
         method:"DELETE"
 
       }
+
     )
 
 
@@ -206,15 +308,60 @@ function App() {
 
       loadMeetings();
 
+    });
+
+
+  }
+
+
+
+
+
+
+
+  function getAIAnalysis(){
+
+
+    setLoadingAI(true);
+
+
+
+    fetch(
+
+      `${API}/ai-analysis`
+
+    )
+
+
+    .then(response =>
+      response.json()
+    )
+
+
+    .then(data=>{
+
+
+      setAiAnalysis(
+
+        data.analysis
+
+      );
+
+
+      setLoadingAI(false);
+
+
     })
 
 
     .catch(error=>{
 
-      console.log(
-        "Ошибка удаления:",
-        error
-      );
+
+      console.log(error);
+
+
+      setLoadingAI(false);
+
 
     });
 
@@ -222,35 +369,19 @@ function App() {
   }
 
 
-
-
-
-  function updateForm(field,value){
-
-
-    setForm({
-
-      ...form,
-
-      [field]:
-      value
-
-    });
-
-
-  }
 
 
 
 
 
   const groupedMeetings = meetings.reduce(
+
     (groups, meeting)=>{
 
 
       if(!groups[meeting.date]){
 
-        groups[meeting.date]=[];
+        groups[meeting.date] = [];
 
       }
 
@@ -271,6 +402,9 @@ function App() {
 
 
 
+
+
+
   return (
 
     <div className="container">
@@ -282,7 +416,7 @@ function App() {
 
 
       <p>
-        Внутренний календарь встреч команды
+        Внутренний календарь команды
       </p>
 
 
@@ -292,6 +426,7 @@ function App() {
       <h2>
         Создать встречу
       </h2>
+
 
 
 
@@ -315,22 +450,46 @@ function App() {
 
 
 
+<h3>
+👥 Участники
+</h3>
 
-      <input
 
-        placeholder="Участники через запятую"
+<div className="employees">
 
-        value={form.participants}
 
-        onChange={
-          e =>
-          updateForm(
-            "participants",
-            e.target.value
-          )
-        }
+{
+employees.map(employee=>(
 
-      />
+
+<label key={employee}>
+
+
+<input
+
+type="checkbox"
+
+checked={
+form.participants.includes(employee)
+}
+
+onChange={()=>toggleEmployee(employee)}
+
+/>
+
+
+{employee}
+
+
+</label>
+
+
+))
+
+}
+
+
+</div>
 
 
 
@@ -397,12 +556,81 @@ function App() {
 
 
       <button
+
         onClick={createMeeting}
+
       >
 
         Создать встречу
 
       </button>
+
+
+
+
+
+
+
+
+      <div className="ai-box">
+
+
+        <h2>
+          🤖 AI Assistant
+        </h2>
+
+
+        <p>
+          Анализ загрузки команды
+        </p>
+
+
+
+        <button
+
+          onClick={getAIAnalysis}
+
+        >
+
+          {
+
+            loadingAI
+
+            ?
+
+            "Анализирую..."
+
+            :
+
+            "Запустить AI анализ"
+
+          }
+
+
+        </button>
+
+
+
+
+
+        {
+
+          aiAnalysis &&
+
+
+          <div className="ai-result">
+
+            {aiAnalysis}
+
+          </div>
+
+
+        }
+
+
+
+      </div>
+
 
 
 
@@ -417,14 +645,15 @@ function App() {
 
 
 
+
+
       {
 
-        Object.entries(
-          groupedMeetings
-        )
+        Object.entries(groupedMeetings)
+
 
         .sort(
-          ([dateA],[dateB]) =>
+          ([dateA], [dateB]) =>
           dateA.localeCompare(dateB)
         )
 
@@ -439,6 +668,7 @@ function App() {
               <h2>
                 📅 {date}
               </h2>
+
 
 
 
@@ -458,6 +688,7 @@ function App() {
                 .map(meeting => (
 
 
+
                   <div
 
                     className="card"
@@ -465,7 +696,6 @@ function App() {
                     key={meeting.id}
 
                   >
-
 
 
                     <h3>
@@ -476,21 +706,25 @@ function App() {
 
 
 
-
                     <p>
 
                       ⏰ {meeting.start}
+
                       {" - "}
+
                       {meeting.end}
 
                     </p>
 
 
 
-
                     <p>
 
-                      👥 {
+                      👥
+
+                      {" "}
+
+                      {
                         meeting.participants.join(
                           ", "
                         )
@@ -501,10 +735,7 @@ function App() {
 
 
 
-
                     <button
-
-                      className="delete"
 
                       onClick={
                         () =>
@@ -524,6 +755,7 @@ function App() {
                   </div>
 
 
+
                 ))
 
               }
@@ -534,6 +766,7 @@ function App() {
 
 
           )
+
 
         )
 

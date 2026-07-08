@@ -110,3 +110,66 @@ button:hover {
   background:#d9534f;
 
 }
+
+.ai-box{
+
+margin-top:30px;
+
+padding:20px;
+
+background:#f1f5ff;
+
+border-radius:16px;
+
+border:1px solid #dbe5ff;
+
+}
+
+
+.ai-result{
+
+margin-top:15px;
+
+padding:15px;
+
+background:white;
+
+border-radius:12px;
+
+line-height:1.5;
+
+}
+
+.employees{
+
+display:flex;
+
+flex-wrap:wrap;
+
+gap:15px;
+
+margin:15px 0;
+
+}
+
+
+.employees label{
+
+padding:10px 15px;
+
+background:white;
+
+border-radius:10px;
+
+border:1px solid #ddd;
+
+cursor:pointer;
+
+}
+
+
+.employees input{
+
+margin-right:8px;
+
+}
